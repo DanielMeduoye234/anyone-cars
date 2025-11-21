@@ -1,0 +1,43 @@
+// This file defines your database connection and models
+// Prisma will use it to generate and manage your database schema
+
+// 1️⃣ Data source — tells Prisma which database to connect to
+datasource db {
+  provider = "sqlite"               // we're using SQLite locally
+  url      = env("DATABASE_URL")    // read the database URL from .env file
+}
+
+// 2️⃣ Generator — tells Prisma to generate the client code
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 3️⃣ Models — your database tables start here
+// Each model represents one table in the database
+
+model Car {
+  id          Int      @id @default(autoincrement())  // Primary key
+  name        String                                   // Car name (e.g. Corolla)
+  brand       String                                   // Brand (e.g. Toyota)
+  dailyRate   Float                                    // Rental price per day
+  imageUrl    String?                                  // Optional image link
+  type        String   @default("Sedan")               // Car type (e.g. Sedan, SUV)
+  transmission String  @default("Automat")             // Transmission (e.g. Automat, Manual)
+  fuel        String   @default("PB 95")               // Fuel type (e.g. PB 95, Diesel)
+  hasAC       Boolean  @default(true)                  // Air Conditioning
+  available   Boolean  @default(true)                  // Is the car available?
+  vendorId    Int?                                     // Optional vendor who owns this car
+  vendor      Vendor?  @relation(fields: [vendorId], references: [id])
+  createdAt   DateTime @default(now())                 // Auto timestamp
+}
+
+model Vendor {
+  id          Int      @id @default(autoincrement())  // Primary key
+  name        String                                   // Vendor name
+  email       String   @unique                         // Unique email
+  password    String                                   // Password (should be hashed)
+  phone       String?                                  // Phone number
+  description String?                                  // Vendor description
+  cars        Car[]                                    // Cars owned by this vendor
+  createdAt   DateTime @default(now())                 // Auto timestamp
+}
